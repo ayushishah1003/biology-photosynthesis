@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photosynthesis Rate — DP Biology</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2540;--navy-mid:#1B3A5C;--navy-pale:#E6EDF5;--gold:#C9A961;--gold-pale:#FAF7EE;--bg:#F5F2EC;--ink:#2C2C2C;--ink2:#4A4A4A;--ink3:#7A7A7A;--border:#DDD8CE;--white:#fff;--green:#2D7A4F;--green-pale:#E8F5EE;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+header{background:var(--navy);padding:1.2rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;}
+header h1{color:#fff;font-size:1.3rem;font-weight:800;}
+header .tag{background:var(--gold);color:var(--navy);font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:.05em;}
+.container{max-width:900px;margin:0 auto;padding:2rem 1.5rem;}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start;}
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;}
+.card-title{font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;}
+svg#scene{width:100%;height:280px;border-radius:12px;background:#0d3322;}
+.slider-row{margin-bottom:1rem;}
+.slider-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:5px;}
+.slider-label span{color:var(--navy);font-family:'DM Mono',monospace;}
+input[type=range]{width:100%;accent-color:var(--navy);height:4px;cursor:pointer;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0.75rem;}
+.metric{background:var(--navy-pale);border-radius:10px;padding:10px 12px;text-align:center;}
+.metric-val{font-size:1.5rem;font-weight:800;color:var(--navy);font-family:'DM Mono',monospace;}
+.metric-lbl{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+.ib-box{background:var(--gold-pale);border:1.5px solid var(--gold);border-radius:12px;padding:1rem;margin-top:1.25rem;font-size:13px;color:#6a4a08;line-height:1.65;}
+.ib-box strong{display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;}
+.rate-bar-wrap{margin-top:0.75rem;}
+.rate-bar-bg{height:16px;background:var(--border);border-radius:100px;overflow:hidden;}
+.rate-bar{height:100%;background:linear-gradient(90deg,var(--navy),var(--green));border-radius:100px;transition:width .4s;}
+footer{text-align:center;padding:1.5rem;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);}
+@media(max-width:640px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Photosynthesis Rate Simulation</h1>
+  <span class="tag">DP Biology · Topic 2.9 &amp; C.3</span>
+</header>
+<div class="container">
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Leaf Cross-Section — Live View</div>
+      <svg id="scene" viewBox="0 0 480 280"></svg>
+      <div class="rate-bar-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink3);margin-bottom:5px;">
+          <span>Photosynthesis Rate</span><span id="rate-pct" style="color:var(--navy);font-family:'DM Mono',monospace;">0%</span>
+        </div>
+        <div class="rate-bar-bg"><div class="rate-bar" id="rate-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Environmental Controls</div>
+        <div class="slider-row">
+          <div class="slider-label">Light Intensity <span id="lv">50%</span></div>
+          <input type="range" id="light" min="0" max="100" value="50">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">CO₂ Concentration <span id="cv">0.04%</span></div>
+          <input type="range" id="co2" min="1" max="100" value="20">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">Temperature <span id="tv">25°C</span></div>
+          <input type="range" id="temp" min="0" max="100" value="50">
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-val" id="o2-val">0</div><div class="metric-lbl">O₂ bubbles/min</div></div>
+          <div class="metric"><div class="metric-val" id="atp-val">0</div><div class="metric-lbl">ATP units/min</div></div>
+          <div class="metric"><div class="metric-val" id="glucose-val">0</div><div class="metric-lbl">Glucose mg/hr</div></div>
+          <div class="metric"><div class="metric-val" id="limit-val">—</div><div class="metric-lbl">Limiting factor</div></div>
+        </div>
+      </div>
+      <div class="ib-box">
+        <strong>IB Connection</strong>
+        The rate of photosynthesis is limited by the factor in shortest supply (Blackman's Law). Adjust each variable to identify the limiting factor and observe saturation points.
+      </div>
+    </div>
+  </div>
+</div>
+<footer>Fountainhead School · IB Simulation Library · Built with Claude AI</footer>
+
+<script>
+const svg = document.getElementById('scene');
+const W = 480, H = 280;
+let bubbles = [], frame = 0;
+let lightVal = 50, co2Val = 20, tempVal = 50;
+
+function calcRate(l, c, t) {
+  const lf = l / 100;
+  const cf = Math.min(c / 60, 1);
+  const tf = t < 20 ? t / 20 : t > 80 ? Math.max(0, (100 - t) / 20) : 1;
+  return Math.min(lf, cf, tf);
+}
+
+function limitingFactor(l, c, t) {
+  const lf = l / 100;
+  const cf = Math.min(c / 60, 1);
+  const tf = t < 20 ? t / 20 : t > 80 ? Math.max(0, (100 - t) / 20) : 1;
+  const m = Math.min(lf, cf, tf);
+  if (m === 0) return 'None';
+  if (lf === m) return 'Light';
+  if (cf === m) return 'CO₂';
+  return 'Temp';
+}
+
+function buildScene() {
+  svg.innerHTML = '';
+  // Background: dark green leaf interior
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('width', W); bg.setAttribute('height', H);
+  bg.setAttribute('fill', '#0d3322'); svg.appendChild(bg);
+
+  // Epidermis layers
+  const epidTop = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  epidTop.setAttribute('x',0); epidTop.setAttribute('y',0);
+  epidTop.setAttribute('width',W); epidTop.setAttribute('height',28);
+  epidTop.setAttribute('fill','#1a5c3a'); svg.appendChild(epidTop);
+  const epidBot = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  epidBot.setAttribute('x',0); epidBot.setAttribute('y',H-28);
+  epidBot.setAttribute('width',W); epidBot.setAttribute('height',28);
+  epidBot.setAttribute('fill','#1a5c3a'); svg.appendChild(epidBot);
+
+  // Chloroplasts
+  const cPositions = [];
+  for(let row=0;row<4;row++) for(let col=0;col<8;col++) {
+    const x = 30 + col*54 + (row%2)*22;
+    const y = 42 + row*52;
+    if(y > H-55) continue;
+    cPositions.push({x,y});
+    const g = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    g.setAttribute('cx',x); g.setAttribute('cy',y);
+    g.setAttribute('rx',20); g.setAttribute('ry',12);
+    g.setAttribute('fill','#2d7a4f'); g.setAttribute('stroke','#3daa6f');
+    g.setAttribute('stroke-width','1.5'); svg.appendChild(g);
+    // thylakoid line
+    const tl = document.createElementNS('http://www.w3.org/2000/svg','line');
+    tl.setAttribute('x1',x-12); tl.setAttribute('y1',y);
+    tl.setAttribute('x2',x+12); tl.setAttribute('y2',y);
+    tl.setAttribute('stroke','#52cc88'); tl.setAttribute('stroke-width','1.5'); svg.appendChild(tl);
+  }
+
+  // Light rays from top
+  const lIntensity = lightVal / 100;
+  for(let i=0;i<8;i++) {
+    const lx = 30 + i*58;
+    const ray = document.createElementNS('http://www.w3.org/2000/svg','line');
+    ray.setAttribute('x1',lx); ray.setAttribute('y1',0);
+    ray.setAttribute('x2',lx+10); ray.setAttribute('y2',60);
+    ray.setAttribute('stroke',`rgba(255,220,80,${lIntensity*0.8})`);
+    ray.setAttribute('stroke-width', 1.5 + lIntensity*2);
+    svg.appendChild(ray);
+  }
+
+  // Stomata
+  for(let i=0;i<5;i++) {
+    const sx = 50 + i*90;
+    const sy = H - 28;
+    const openness = co2Val / 100 * 6;
+    const s1 = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    s1.setAttribute('cx',sx-5); s1.setAttribute('cy',sy);
+    s1.setAttribute('rx',4); s1.setAttribute('ry', openness);
+    s1.setAttribute('fill','#0d3322'); s1.setAttribute('stroke','#3daa6f');
+    s1.setAttribute('stroke-width','1'); svg.appendChild(s1);
+    const s2 = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    s2.setAttribute('cx',sx+5); s2.setAttribute('cy',sy);
+    s2.setAttribute('rx',4); s2.setAttribute('ry', openness);
+    s2.setAttribute('fill','#0d3322'); s2.setAttribute('stroke','#3daa6f');
+    s2.setAttribute('stroke-width','1'); svg.appendChild(s2);
+  }
+
+  // Bubbles
+  bubbles.forEach(b => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',b.x); c.setAttribute('cy',b.y);
+    c.setAttribute('r',b.r);
+    c.setAttribute('fill',`rgba(150,230,255,${b.opacity})`);
+    c.setAttribute('stroke','rgba(100,200,255,0.5)');
+    c.setAttribute('stroke-width','0.5');
+    svg.appendChild(c);
+  });
+}
+
+function updateBubbles() {
+  const rate = calcRate(lightVal, co2Val, tempVal);
+  if(Math.random() < rate * 0.4) {
+    bubbles.push({
+      x: 30 + Math.random()*(W-60),
+      y: H - 35,
+      r: 3 + Math.random()*4,
+      vy: 0.8 + Math.random()*1.2,
+      opacity: 0.8
+    });
+  }
+  bubbles = bubbles.filter(b => b.y > -10 && b.opacity > 0.05);
+  bubbles.forEach(b => {
+    b.y -= b.vy;
+    b.x += (Math.random()-0.5)*0.5;
+    b.opacity -= 0.005;
+  });
+}
+
+function updateMetrics() {
+  const rate = calcRate(lightVal, co2Val, tempVal);
+  const pct = Math.round(rate * 100);
+  document.getElementById('rate-bar').style.width = pct + '%';
+  document.getElementById('rate-pct').textContent = pct + '%';
+  document.getElementById('o2-val').textContent = Math.round(rate * 48);
+  document.getElementById('atp-val').textContent = Math.round(rate * 120);
+  document.getElementById('glucose-val').textContent = Math.round(rate * 36);
+  document.getElementById('limit-val').textContent = limitingFactor(lightVal, co2Val, tempVal);
+  // slider displays
+  document.getElementById('lv').textContent = lightVal + '%';
+  document.getElementById('cv').textContent = (0.04 + co2Val / 100 * 0.36).toFixed(2) + '%';
+  const temp = Math.round(5 + tempVal * 0.45);
+  document.getElementById('tv').textContent = temp + '°C';
+}
+
+function loop() {
+  updateBubbles();
+  buildScene();
+  updateMetrics();
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('light').addEventListener('input', e => lightVal = +e.target.value);
+document.getElementById('co2').addEventListener('input', e => co2Val = +e.target.value);
+document.getElementById('temp').addEventListener('input', e => tempVal = +e.target.value);
+loop();
+</script>
+</body>
+</html>
